@@ -36,26 +36,20 @@
                             </td>
                             <td>
                                 @if($recurso->estado == 'disponible')
-                                    {{-- <a href="{{ route('prestamos.create', ['recurso_id' => $recurso->id]) }}" class="btn btn-sm btn-primary">
-                                        ➕ Prestar
-                                    </a> --}}
-                                    <a href="" class="btn btn-sm btn-primary">
+                                    <a href="{{ route('prestamos.create', ['recurso_id' => $recurso->id]) }}" class="btn btn-sm btn-primary">
                                         ➕ Prestar
                                     </a>
                                 @elseif($recurso->estado == 'prestado')
-                                    {{-- @php
+                                    @php
                                         $prestamoActivo = $recurso->prestamos()->where('estado', 'activo')->first();
                                     @endphp
                                     @if($prestamoActivo)
                                         <a href="{{ route('devoluciones.create', ['prestamo_id' => $prestamoActivo->id]) }}" class="btn btn-sm btn-success">
                                             ↩️ Devolver
                                         </a>
-                                        <a href="" class="btn btn-sm btn-success">
-                                            ↩️ Devolver
-                                        </a>
                                     @else
                                         <span class="badge bg-danger">Error: sin préstamo activo</span>
-                                    @endif --}}
+                                    @endif
                                 @else
                                     <span class="text-muted">No disponible</span>
                                 @endif

@@ -23,10 +23,10 @@
                             <a class="nav-link" href="{{ route('recursos.index') }}">📋 Recursos</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="">➕ Nuevo Préstamo</a>
+                            <a class="nav-link" href="{{ route('prestamos.create') }}">➕ Nuevo Préstamo</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="">↩️ Registrar Devolución</a>
+                            <a class="nav-link" href="{{ route('devoluciones.create') }}">↩️ Registrar Devolución</a>
                         </li>
                     </ul>
                 </div>
