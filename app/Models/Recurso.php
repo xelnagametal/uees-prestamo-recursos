@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RecursoEstado;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,6 +16,13 @@ class Recurso extends Model
         'estado',
         'categoria_id',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'estado' => RecursoEstado::class,
+        ];
+    }
 
     public function categoria()
     {

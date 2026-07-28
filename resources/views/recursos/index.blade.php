@@ -26,22 +26,22 @@
                             </td>
                             <td>{{ $recurso->categoria->nombre ?? 'Sin categoría' }}</td>
                             <td>
-                                @if($recurso->estado == 'disponible')
+                                @if($recurso->estado === \App\Enums\RecursoEstado::Disponible)
                                     <span class="badge bg-success">🟢 Disponible</span>
-                                @elseif($recurso->estado == 'prestado')
+                                @elseif($recurso->estado === \App\Enums\RecursoEstado::Prestado)
                                     <span class="badge bg-warning text-dark">🟡 Prestado</span>
                                 @else
                                     <span class="badge bg-secondary">🔧 Mantenimiento</span>
                                 @endif
                             </td>
                             <td>
-                                @if($recurso->estado == 'disponible')
+                                @if($recurso->estado === \App\Enums\RecursoEstado::Disponible)
                                     <a href="{{ route('prestamos.create', ['recurso_id' => $recurso->id]) }}" class="btn btn-sm btn-primary">
                                         ➕ Prestar
                                     </a>
-                                @elseif($recurso->estado == 'prestado')
+                                @elseif($recurso->estado === \App\Enums\RecursoEstado::Prestado)
                                     @php
-                                        $prestamoActivo = $recurso->prestamos()->where('estado', 'activo')->first();
+                                        $prestamoActivo = $recurso->prestamos()->where('estado', \App\Enums\PrestamoEstado::Activo)->first();
                                     @endphp
                                     @if($prestamoActivo)
                                         <a href="{{ route('devoluciones.create', ['prestamo_id' => $prestamoActivo->id]) }}" class="btn btn-sm btn-success">

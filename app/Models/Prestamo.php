@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PrestamoEstado;
 use Illuminate\Database\Eloquent\Model;
 
 class Prestamo extends Model
@@ -13,6 +14,13 @@ class Prestamo extends Model
         'fecha_devolucion_prevista',
         'estado',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'estado' => PrestamoEstado::class,
+        ];
+    }
 
     public function usuario()
     {

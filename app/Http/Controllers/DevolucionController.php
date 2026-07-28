@@ -2,55 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Multa;
+use App\Enums\PrestamoEstado;
 use App\Models\Prestamo;
+use App\Services\PrestamoService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\View\View;
+use RuntimeException;
 
 class DevolucionController extends Controller
 {
-    public function create(Request $request)
+    public function __construct(private readonly PrestamoService $prestamoService)
+    {
+    }
+
+    public function create(Request $request): View
     {
         $prestamosActivos = Prestamo::with('recurso', 'usuario')
-            ->where('estado', 'activo')
+            ->where('estado', PrestamoEstado::Activo)
             ->get();
         $prestamoSeleccionado = $request->input('prestamo_id');
 
         return view('devoluciones.create', compact('prestamosActivos', 'prestamoSeleccionado'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'prestamo_id' => 'required|exists:prestamos,id',
         ]);
 
-        $prestamo = Prestamo::with('recurso')->findOrFail($request->prestamo_id);
-        if ($prestamo->estado !== 'activo') {
-            return back()->with('error', 'Este préstamo ya fue devuelto.');
+        $prestamo = Prestamo::findOrFail($validated['prestamo_id']);
+
+        try {
+            $multa = $this->prestamoService->registrarDevolucion($prestamo);
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
         }
 
-        $prestamo->fecha_devolucion_real = now()->toDateString();
-        $fechaActual = now()->startOfDay();
-        $fechaDevolucionPrevista = Carbon::parse($prestamo->fecha_devolucion_prevista)->startOfDay();
-
-        if ($fechaActual->gt($fechaDevolucionPrevista)) {
-            $diasRetraso = $fechaActual->diffInDays($fechaDevolucionPrevista, true);
-            $monto = $diasRetraso * 0.50; // $0.50 por día de retraso
-            Multa::create([
-                'prestamo_id' => $prestamo->id,
-                'monto' => $monto,
-                'pagada' => false,
-            ]);
-            $prestamo->estado = 'vencido';
-            $mensaje = 'Devolución registrada con multa de $'.number_format($monto, 2);
-        } else {
-            $prestamo->estado = 'devuelto';
-            $mensaje = 'Devolución registrada sin multa.';
-        }
-        $prestamo->save();
-
-        $prestamo->recurso->update(['estado' => 'disponible']);
+        $mensaje = $multa
+            ? 'Devolución registrada con multa de $'.number_format($multa->monto, 2)
+            : 'Devolución registrada sin multa.';
 
         return redirect()->route('recursos.index')->with('success', $mensaje);
     }
